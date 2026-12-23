@@ -1,0 +1,57 @@
+/* ---- settings pages: a grid of cards, each opening one section --------------------------------------
+   Shared by Canvas Tools and Theme Settings. Surfaces are the theme's text laid thinly over its page. */
+.ctools-settings {
+  --ctools-fill: color-mix(in srgb, var(--text-normal) 5%, transparent);
+  --ctools-fill2: color-mix(in srgb, var(--text-normal) 10%, transparent);
+  --ctools-hairline: color-mix(in srgb, var(--text-normal) 10%, transparent);
+}
+.ctools-intro, .ctools-lede { color: var(--text-muted); font-size: var(--font-ui-small); line-height: 1.5; margin: 0 0 var(--size-4-3); max-width: 46em; }
+.ctools-note { color: var(--text-muted); font-size: var(--font-ui-small); line-height: 1.5; padding: 0 0 var(--size-4-3); }
+.ctools-note.is-warning { color: var(--text-warning); }
+.ctools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: var(--size-4-3); margin: var(--size-4-3) 0 var(--size-4-6); }
+.ctools-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: var(--size-4-4); border-radius: 14px; background: var(--ctools-fill); cursor: pointer; transition: background-color 120ms ease; }
+.ctools-card:hover { background: var(--ctools-fill2); }
+.ctools-card:has(.ctools-card-name:focus-visible) { outline: 2px solid var(--interactive-accent); outline-offset: -2px; }
+.ctools-card-top { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 24px; }
+.ctools-card-icon, .ctools-title-icon { flex: none; display: inline-flex; color: var(--text-muted); }
+.ctools-card-icon svg, .ctools-title-icon svg { width: 20px; height: 20px; }
+.ctools-settings button.ctools-card-name { flex: 1 1 auto; justify-content: flex-start; min-width: 0; height: auto; padding: 0; border: 0; background: none; box-shadow: none; outline: none; color: var(--text-normal); font-size: var(--font-ui-medium); font-weight: var(--font-semibold); line-height: 1.3; text-align: start; white-space: normal; overflow-wrap: anywhere; cursor: inherit; }
+.ctools-card-desc { font-size: var(--font-ui-small); color: var(--text-muted); line-height: 1.4; overflow-wrap: anywhere; }
+.ctools-card-now { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: auto; padding-top: 4px; min-height: 22px; font-size: var(--font-ui-smaller); color: var(--text-muted); }
+.ctools-card.is-off :is(.ctools-card-icon, .ctools-card-desc) { opacity: 0.6; }
+.ctools-swatch { flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--ctools-swatch); box-shadow: inset 0 0 0 1px var(--ctools-hairline); }
+.ctools-swatch + span:not(.ctools-swatch) { margin-inline-start: 4px; }
+.ctools-switch { flex: none; }
+.ctools-switch:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
+
+.ctools-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--size-4-2) var(--size-4-4); margin-bottom: var(--size-4-2); }
+.ctools-settings button.ctools-back { display: inline-flex; align-items: center; gap: 4px; height: auto; padding: 4px 10px 4px 6px; font-size: var(--font-ui-small); }
+.ctools-back svg { width: 16px; height: 16px; }
+.ctools-title { flex: 1 1 auto; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 20px; font-weight: var(--font-semibold); }
+.ctools-subhead { margin-top: var(--size-4-4); }
+.ctools-body > .ctools-subhead:first-child { margin-top: 0; }
+.ctools-reset-row { margin-top: var(--size-4-6); }
+
+/* Theme Settings. Obsidian theme variables only, so it follows any theme in light and dark. */
+
+/* ---- one setting to a row ---- */
+.ctools-row .setting-item-control { flex-wrap: nowrap; align-items: center; gap: 8px; }
+.ctools-values { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px 14px; }
+.ctools-values:has(> .ctools-colour) { flex-wrap: nowrap; }
+.ctools-row.is-pair .setting-item-info { flex: 1 0 auto; }
+.ctools-row.is-pair .setting-item-control { flex: 0 1 auto; }
+.ctools-number, .ctools-colour { display: inline-flex; align-items: center; gap: 8px; }
+.ctools-number input[type='range'] { width: 130px; }
+.is-pair .ctools-number input[type='range'] { width: 84px; }
+.ctools-settings input.ctools-num { width: 5.2em; height: 28px; padding: 0 8px; text-align: end; font-variant-numeric: tabular-nums; appearance: textfield; }
+.ctools-settings input.ctools-num.is-short { width: 3.6em; }
+.ctools-settings input.ctools-num::-webkit-inner-spin-button { appearance: none; }
+.ctools-settings input.ctools-text { width: 17em; max-width: 100%; }
+.ctools-unit { font-size: var(--font-ui-smaller); color: var(--text-muted); }
+.ctools-unit.is-after { margin-inline-start: -4px; min-width: 1.4em; }
+.ctools-row .extra-setting-button.is-idle { visibility: hidden; }
+
+/* ---- "Make these the defaults" confirmation: the list of colours to be written ------------------- */
+.ctools-bake-list { margin: var(--size-4-2) 0 var(--size-4-3); padding-left: var(--size-4-5); max-height: 40vh; overflow-y: auto; font-size: var(--font-ui-small); }
+.ctools-bake-list li { margin: 2px 0; }
+.ctools-muted { color: var(--text-muted); }
