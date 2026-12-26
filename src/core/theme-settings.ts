@@ -18,6 +18,7 @@ export interface ThemeSection { id: string; title: string; desc: string; icon: s
 
 const plain = (s: unknown): string => (typeof s === 'string' ? s.replace(/`/g, '').trim() : '');
 
+/** The declared controls as sections with groups. Headings with nothing under them are left out. */
 export function themeSections(settings: readonly ThemeEntry[]): ThemeSection[] {
   const byId = new Map(settings.map((e) => [e.id, e]));
   const second = new Set(settings.map((e) => e.beside).filter((x): x is string => !!x && byId.has(x)));
@@ -43,6 +44,7 @@ export function valueKeys(e: ThemeEntry): string[] {
   return e.type === 'variable-themed-color' ? [`${e.id}@@light`, `${e.id}@@dark`] : e.type === 'info-text' || e.type === 'heading' ? [] : [e.id];
 }
 
+/** Every key a section's controls are stored under, for its reset. */
 export function sectionKeys(s: ThemeSection): string[] {
   return s.groups.flatMap((g) => g.rows.flatMap((r) => [...valueKeys(r.entry), ...(r.beside ? valueKeys(r.beside) : [])]));
 }
@@ -56,6 +58,7 @@ export function splitHex(v: unknown): { rgb: string; strength: number } | null {
   return m ? { rgb: m[1], strength: m[2] ? Math.round((parseInt(m[2], 16) / 255) * 100) : 100 } : null;
 }
 
+/** The reverse of splitHex: full strength is written without the last two digits. */
 export function joinHex(rgb: string, strength: number): string {
   const s = Math.max(0, Math.min(100, Math.round(strength)));
   return s >= 100 ? rgb : rgb + Math.round((s / 100) * 255).toString(16).padStart(2, '0');

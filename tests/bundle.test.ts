@@ -33,6 +33,7 @@ function toolsHarness(files: Record<string, string>, dir = THEME, theme = '') {
     async loadData() { return null; }
     async saveData(d: unknown) { saved = d; calls.push('saveData'); }
     addCommand(c: { id: string }) { calls.push(`command:${c.id}`); }
+    registerHoverLinkSource() {}
     addSettingTab(t: { name?: string }) { calls.push(t.name ? `settings:${t.name}` : 'settings'); }
     registerEditorExtension() { calls.push('editor-extension'); }
   }

@@ -1,7 +1,7 @@
 {
   "id": "theme-settings",
   "name": "Theme Settings",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minAppVersion": "1.8.7",
   "description": "Gives the active theme a settings page of its own, under its own name. Works with any theme that supports Style Settings.",
   "author": "Aswinshankar Sivalingam",

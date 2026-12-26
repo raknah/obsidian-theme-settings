@@ -89,9 +89,12 @@ export async function bakeColours(app: App): Promise<void> {
   const result = bakeDefaults(css, values);
   if (!result.baked.length) { new Notice(`Nothing could be written: ${result.skipped.map((s) => `${s.key} (${s.reason})`).join('; ')}`, 15000); return; }
   new BakeModal(app, path, result, async () => {
+    // The file may have been edited while the dialog was open: the colours go into the text as it is now.
+    const now = await a.vault.adapter.read(path), fresh = bakeDefaults(now, values);
+    if (fresh.baked.join('\n') !== result.baked.join('\n')) throw new Error('the theme file changed meanwhile, and the colours no longer fit it as listed. Nothing was written; open this again.');
     const backup = path.replace(/\.css$/, `.backup-${stamp()}.css`);
-    await a.vault.adapter.write(backup, css);
-    await a.vault.adapter.write(path, result.css);
+    await a.vault.adapter.write(backup, now);
+    await a.vault.adapter.write(path, fresh.css);
     if (manager) {
       for (const k of result.baked) delete manager.settings[`${section}@@${k}`];
       await manager.save();
