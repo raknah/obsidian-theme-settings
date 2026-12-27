@@ -7,7 +7,7 @@ mkdirSync('dist', { recursive: true });
 const ctx = await esbuild.context({
   entryPoints: ['src/theme-settings/main.ts'],
   bundle: true,
-  external: ['obsidian', 'electron', '@codemirror/*', '@lezer/*', 'fs', 'os', 'path'],
+  external: ['obsidian', 'electron', '@codemirror/*', '@lezer/*', 'fs', 'os', 'path', 'child_process'],
   format: 'cjs',
   target: 'es2021',
   platform: 'browser',

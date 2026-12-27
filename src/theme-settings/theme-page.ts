@@ -3,7 +3,7 @@
  * page in Obsidian, so this plugin draws one from the theme's `@settings` block. Style Settings holds and applies the
  * values: both pages change the same thing, and nothing is written into the theme file except by "Make default".
  */
-import { App, Notice, Setting, debounce } from 'obsidian';
+import { App, Notice, Setting, debounce, requireApiVersion } from 'obsidian';
 import type ThemeSettingsPlugin from './main.ts';
 import { bakeColours, openThemeFile, themeFile } from './look.ts';
 import { PagedTab, type Card } from '../shared/pages.ts';
@@ -23,6 +23,7 @@ interface Internals {
 
 export class ThemeTab extends PagedTab {
   readonly tools: ThemeSettingsPlugin;
+  protected readonly prefix = 'tset';
   private section = '';
   private entries: ThemeEntry[] | null = null;
 
@@ -31,7 +32,7 @@ export class ThemeTab extends PagedTab {
   constructor(app: App, plugin: ThemeSettingsPlugin) {
     super(app, plugin);
     this.tools = plugin;
-    this.icon = 'palette';
+    if (requireApiVersion('1.11.0')) this.icon = 'palette';
     // Obsidian gives a plugin's page the plugin's own name; this one carries the theme's.
     this.name = this.themeName() || plugin.manifest.name;
   }
@@ -67,14 +68,14 @@ export class ThemeTab extends PagedTab {
 
   protected front(el: HTMLElement): void {
     const theme = this.themeName();
-    if (!theme) { el.createDiv({ cls: 'ctools-note', text: 'Obsidian’s default theme is active. It has no settings of its own.' }); return; }
+    if (!theme) { el.createDiv({ cls: 'tset-note', text: 'Obsidian’s default theme is active. It has no settings of its own.' }); return; }
     if (!this.manager) {
-      el.createDiv({ cls: 'ctools-note is-warning', text: 'These settings are kept and applied by the Style Settings plugin, which is off. Turn it on and come back.' });
+      el.createDiv({ cls: 'tset-note is-warning', text: 'These settings are kept and applied by the Style Settings plugin, which is off. Turn it on and come back.' });
       new Setting(el).setName('Style Settings').addButton((b) => b.setButtonText('Open community plugins').onClick(() => this.inner.setting?.openTabById('community-plugins')));
       return;
     }
-    if (!this.entries) { el.createDiv({ cls: 'ctools-note', text: `${theme} does not offer any settings.` }); return; }
-    el.createEl('p', { cls: 'ctools-intro', text: `How ${theme} looks in this vault. A change shows at once. The theme file is not touched, so every arrow brings back the original.` });
+    if (!this.entries) { el.createDiv({ cls: 'tset-note', text: `${theme} does not offer any settings.` }); return; }
+    el.createEl('p', { cls: 'tset-intro', text: `How ${theme} looks in this vault. A change shows at once. The theme file is not touched, so every arrow brings back the original.` });
   }
 
   protected cards(): Card[] {
@@ -114,7 +115,7 @@ export class ThemeTab extends PagedTab {
   private resetRow(el: HTMLElement, keys: string[], name: string, desc: string): void {
     if (!keys.length) return;
     let sure = false;
-    new Setting(el).setName(name).setDesc(desc).setClass('ctools-reset-row').addButton((b) => b.setButtonText('Reset').onClick(() => {
+    new Setting(el).setName(name).setDesc(desc).setClass('tset-reset-row').addButton((b) => b.setButtonText('Reset').onClick(() => {
       if (!sure) { sure = true; b.setButtonText(`Reset ${keys.length} setting${keys.length > 1 ? 's' : ''}?`).setWarning(); return; }
       this.clear(keys);
     }));
@@ -124,7 +125,7 @@ export class ThemeTab extends PagedTab {
 
   private drawSection(el: HTMLElement, s: ThemeSection): void {
     for (const g of s.groups) {
-      if (g.title) { const h = new Setting(el).setName(g.title).setHeading(); if (g.desc) h.setDesc(g.desc); h.settingEl.addClass('ctools-subhead'); }
+      if (g.title) { const h = new Setting(el).setName(g.title).setHeading(); if (g.desc) h.setDesc(g.desc); h.settingEl.addClass('tset-subhead'); }
       for (const r of g.rows) this.drawRow(el, r.entry, r.beside);
     }
     this.resetRow(el, this.changed(s), `Reset ${s.title.toLowerCase()}`, 'Back to the values in the theme file.');
@@ -132,9 +133,9 @@ export class ThemeTab extends PagedTab {
 
   private drawRow(el: HTMLElement, e: ThemeEntry, beside?: ThemeEntry): void {
     const text = (x?: string) => (x ?? '').replace(/`/g, '');
-    if (e.type === 'info-text') { el.createEl('p', { cls: 'ctools-lede', text: text(e.description) || text(e.title) }); return; }
+    if (e.type === 'info-text') { el.createEl('p', { cls: 'tset-lede', text: text(e.description) || text(e.title) }); return; }
     const row = new Setting(el).setName(beside ? text(e.title).replace(/\s+size$/i, '') : text(e.title)).setDesc(text(e.description));
-    row.settingEl.addClass('ctools-row');
+    row.settingEl.addClass('tset-row');
     if (beside) {
       row.settingEl.addClass('is-pair');
       this.control(row, e, text(e.title).split(' ').pop());
@@ -154,7 +155,7 @@ export class ThemeTab extends PagedTab {
   private put(row: Setting, key: string, value: unknown): void { this.set(key, value); this.painters.get(row.settingEl)?.(); }
 
   /** The controls of a row, apart from its reset arrow, so that they can wrap and the arrow stays put. */
-  private values(row: Setting): HTMLElement { return row.controlEl.querySelector<HTMLElement>('.ctools-values') ?? row.controlEl.createDiv({ cls: 'ctools-values' }); }
+  private values(row: Setting): HTMLElement { return row.controlEl.querySelector<HTMLElement>('.tset-values') ?? row.controlEl.createDiv({ cls: 'tset-values' }); }
 
   private control(row: Setting, e: ThemeEntry, label = ''): void {
     const now = this.get(e.id) ?? e.default;
@@ -164,11 +165,11 @@ export class ThemeTab extends PagedTab {
       case 'variable-number': {
         const [min, max, step] = [e.min ?? 0, e.max ?? 100, e.step ?? 1];
         const save = debounce((n: number) => this.put(row, e.id, n), 40, true);
-        const wrap = box.createDiv({ cls: 'ctools-number' });
-        if (label) wrap.createSpan({ cls: 'ctools-unit', text: label });
+        const wrap = box.createDiv({ cls: 'tset-number' });
+        if (label) wrap.createSpan({ cls: 'tset-unit', text: label });
         const range = e.type === 'variable-number-slider' ? wrap.createEl('input', { type: 'range', attr: { min, max, step, 'aria-label': `${e.title ?? e.id}` } }) : null;
-        const field = wrap.createEl('input', { type: 'number', cls: 'ctools-num', attr: { min, max, step, 'aria-label': `${e.title ?? e.id}, exact value` } });
-        wrap.createSpan({ cls: 'ctools-unit is-after', text: e.format ?? '' });
+        const field = wrap.createEl('input', { type: 'number', cls: 'tset-num', attr: { min, max, step, 'aria-label': `${e.title ?? e.id}, exact value` } });
+        wrap.createSpan({ cls: 'tset-unit is-after', text: e.format ?? '' });
         field.value = String(now); if (range) { range.value = String(now); range.oninput = () => { field.value = range.value; save(Number(range.value)); }; }
         field.onchange = () => {
           const n = Number(field.value);
@@ -189,18 +190,16 @@ export class ThemeTab extends PagedTab {
         for (const o of e.options ?? []) if (typeof o === 'string') d.addOption(o, o); else d.addOption(o.value, o.label);
         d.setValue(String(now ?? '')).onChange((v) => this.put(row, e.id, v));
       }); return;
-      case 'variable-text': row.addText((t) => { t.setValue(String(now ?? '')); t.inputEl.addClass('ctools-text'); t.inputEl.onchange = () => { if (t.getValue().trim()) this.put(row, e.id, t.getValue().trim()); else this.clear([e.id]); }; }); return;
+      case 'variable-text': row.addText((t) => { t.setValue(String(now ?? '')); t.inputEl.addClass('tset-text'); t.inputEl.onchange = () => { if (t.getValue().trim()) this.put(row, e.id, t.getValue().trim()); else this.clear([e.id]); }; }); return;
       default: row.addButton((b) => b.setButtonText('Open Style Settings').onClick(() => this.inner.setting?.openTabById('obsidian-style-settings')));
     }
   }
 
   /** The colour a variable has now in one mode, for themes that state no default: asked of an element in that mode, read off one drawn pixel. */
   private inUse(id: string, label: string): { rgb: string; strength: number } | null {
-    const body = activeDocument.body, outer = body.createDiv(), el = outer.createDiv();
-    outer.style.color = 'transparent'; // what an unknown variable falls back to
+    const body = activeDocument.body, outer = body.createDiv({ cls: 'tset-probe' }), el = outer.createDiv();
     el.className = label ? `${body.className.replace(/\btheme-(light|dark)\b/g, '')} theme-${label.toLowerCase()}` : '';
-    for (const x of [outer, el]) x.style.display = 'none';
-    el.style.color = `var(--${id})`;
+    el.style.color = `var(--${id}, transparent)`; // unknown: the fallback needs no stylesheet, which a window just opened may lack
     const colour = getComputedStyle(el).color;
     outer.remove();
     const c = activeDocument.createElement('canvas').getContext('2d');
@@ -212,17 +211,17 @@ export class ThemeTab extends PagedTab {
 
   /** A colour, with its strength where the theme lets it be see-through. */
   private colour(row: Setting, e: ThemeEntry, key: string, original: unknown, label: string): void {
-    const wrap = this.values(row).createDiv({ cls: 'ctools-colour' });
-    if (label) wrap.createSpan({ cls: 'ctools-unit', text: label });
+    const wrap = this.values(row).createDiv({ cls: 'tset-colour' });
+    if (label) wrap.createSpan({ cls: 'tset-unit', text: label });
     const cur = splitHex(this.get(key) ?? original) ?? this.inUse(e.id, label) ?? { rgb: '#808080', strength: 100 };
     const pick = wrap.createEl('input', { type: 'color', attr: { 'aria-label': `${e.title}${label ? `, ${label.toLowerCase()} mode` : ''}` } });
     pick.value = cur.rgb;
     const save = debounce(() => this.put(row, key, joinHex(cur.rgb, cur.strength)), 40, true);
     pick.oninput = () => { cur.rgb = pick.value; save(); };
     if (!e.opacity) return;
-    const field = wrap.createEl('input', { type: 'number', cls: 'ctools-num is-short', attr: { min: 0, max: 100, step: 1, 'aria-label': `${e.title}${label ? `, ${label.toLowerCase()} mode` : ''}, strength in percent` } });
+    const field = wrap.createEl('input', { type: 'number', cls: 'tset-num is-short', attr: { min: 0, max: 100, step: 1, 'aria-label': `${e.title}${label ? `, ${label.toLowerCase()} mode` : ''}, strength in percent` } });
     field.value = String(cur.strength);
-    wrap.createSpan({ cls: 'ctools-unit is-after', text: '%' });
+    wrap.createSpan({ cls: 'tset-unit is-after', text: '%' });
     field.onchange = () => {
       const n = Number(field.value);
       if (field.value === '' || !(n >= 0 && n <= 100)) { field.value = String(cur.strength); return; }

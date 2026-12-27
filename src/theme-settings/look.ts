@@ -126,11 +126,11 @@ class BakeModal extends Modal {
     this.setTitle('Make these the defaults');
     const el = this.contentEl;
     el.createEl('p', { text: `Writes ${baked.length} colour${baked.length > 1 ? 's' : ''} from Style Settings into ${this.path}, then clears them from Style Settings. A dated copy of the file is saved beside it first.` });
-    const list = el.createEl('ul', { cls: 'ctools-bake-list' });
+    const list = el.createEl('ul', { cls: 'tset-bake-list' });
     for (const k of baked) list.createEl('li', { text: label(k) });
     if (skipped.length) {
-      el.createEl('p', { text: 'Left in Style Settings (not written):', cls: 'ctools-muted' });
-      const s = el.createEl('ul', { cls: 'ctools-bake-list ctools-muted' });
+      el.createEl('p', { text: 'Left in Style Settings (not written):', cls: 'tset-muted' });
+      const s = el.createEl('ul', { cls: 'tset-bake-list tset-muted' });
       for (const x of skipped) s.createEl('li', { text: `${label(x.key)}: ${x.reason}` });
     }
     new Setting(el)

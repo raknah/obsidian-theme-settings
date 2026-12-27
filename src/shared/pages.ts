@@ -1,6 +1,7 @@
 /**
  * A settings page as a grid of cards, each opening one section alone with a way back: the shape of the Custom SRS
- * settings, shared by Canvas Tools and Theme Settings.
+ * settings, shared by Canvas Tools and Theme Settings. Each draws it under its own prefix, with its own copy of the styles
+ * (tools/suite.ts), so a newer one beside an older one is not restyled by it.
  */
 import { PluginSettingTab, setIcon } from 'obsidian';
 
@@ -17,6 +18,9 @@ export interface Card {
 
 export abstract class PagedTab extends PluginSettingTab {
   private open: string | null = null;
+  /** What the plugin's classes begin with. */
+  protected abstract readonly prefix: string;
+  private k(name: string): string { return `${this.prefix}-${name}`; }
 
   /** The cards, read afresh at every draw. */
   protected abstract cards(): Card[];
@@ -36,7 +40,7 @@ export abstract class PagedTab extends PluginSettingTab {
     const sc = el.childElementCount ? this.scroller() : null;
     const keep = sc?.scrollTop ?? 0;
     el.empty();
-    el.addClass('ctools-settings');
+    el.addClass(this.k('settings'));
     const cards = this.cards();
     const card = cards.find((c) => c.id === this.open);
     if (card) this.drawOne(el, card); else this.drawGrid(el, cards);
@@ -52,35 +56,35 @@ export abstract class PagedTab extends PluginSettingTab {
   }
 
   private drawOne(el: HTMLElement, card: Card): void {
-    const head = el.createDiv({ cls: 'ctools-head' });
-    const back = head.createEl('button', { cls: 'ctools-back', attr: { 'aria-label': 'All sections' } });
+    const head = el.createDiv({ cls: this.k('head') });
+    const back = head.createEl('button', { cls: this.k('back'), attr: { 'aria-label': 'All sections' } });
     setIcon(back.createSpan(), 'chevron-left');
     back.createSpan({ text: 'All sections' });
     back.onclick = () => this.go(null);
-    const title = head.createDiv({ cls: 'ctools-title' });
-    setIcon(title.createSpan({ cls: 'ctools-title-icon' }), card.icon);
+    const title = head.createDiv({ cls: this.k('title') });
+    setIcon(title.createSpan({ cls: this.k('title-icon') }), card.icon);
     title.createSpan({ text: card.name });
     if (card.toggle) this.switch(head, card);
-    el.createEl('p', { cls: 'ctools-lede', text: card.desc });
-    const body = el.createDiv({ cls: 'ctools-body' });
-    if (card.toggle && !card.toggle.on) body.createDiv({ cls: 'ctools-note', text: 'This tool is off. Turn it on to change its options.' });
+    el.createEl('p', { cls: this.k('lede'), text: card.desc });
+    const body = el.createDiv({ cls: this.k('body') });
+    if (card.toggle && !card.toggle.on) body.createDiv({ cls: this.k('note'), text: 'This tool is off. Turn it on to change its options.' });
     else card.draw(body);
   }
 
   private drawGrid(el: HTMLElement, cards: Card[]): void {
     this.front(el);
-    const grid = el.createDiv({ cls: 'ctools-grid' });
+    const grid = el.createDiv({ cls: this.k('grid') });
     for (const c of cards) {
-      const box = grid.createDiv({ cls: `ctools-card${c.toggle && !c.toggle.on ? ' is-off' : ''}` });
-      const top = box.createDiv({ cls: 'ctools-card-top' });
-      setIcon(top.createSpan({ cls: 'ctools-card-icon' }), c.icon);
+      const box = grid.createDiv({ cls: `${this.k('card')}${c.toggle && !c.toggle.on ? ' is-off' : ''}` });
+      const top = box.createDiv({ cls: this.k('card-top') });
+      setIcon(top.createSpan({ cls: this.k('card-icon') }), c.icon);
       // The name is the button; a click anywhere else on the card does the same. The switch stays a control of its own.
-      const name = top.createEl('button', { cls: 'ctools-card-name', text: c.name });
+      const name = top.createEl('button', { cls: this.k('card-name'), text: c.name });
       name.onclick = (e) => { e.stopPropagation(); this.go(c.id); };
       if (c.toggle) this.switch(top, c);
-      box.createDiv({ cls: 'ctools-card-desc', text: c.desc });
-      const foot = box.createDiv({ cls: 'ctools-card-now' });
-      for (const s of c.swatches?.() ?? []) foot.createSpan({ cls: 'ctools-swatch' }).style.setProperty('--ctools-swatch', s);
+      box.createDiv({ cls: this.k('card-desc'), text: c.desc });
+      const foot = box.createDiv({ cls: this.k('card-now') });
+      for (const s of c.swatches?.() ?? []) foot.createSpan({ cls: this.k('swatch') }).style.setProperty(`--${this.k('swatch')}`, s);
       foot.createSpan({ text: c.toggle && !c.toggle.on ? 'Off' : c.now?.() ?? '' });
       box.onclick = () => this.go(c.id);
     }
@@ -88,7 +92,7 @@ export abstract class PagedTab extends PluginSettingTab {
 
   private switch(el: HTMLElement, c: Card): void {
     const t = c.toggle!;
-    const box = el.createDiv({ cls: `checkbox-container ctools-switch${t.on ? ' is-enabled' : ''}`, attr: { role: 'switch', tabindex: '0', 'aria-checked': String(t.on), 'aria-label': `${c.name}: ${t.on ? 'on' : 'off'}` } });
+    const box = el.createDiv({ cls: `checkbox-container ${this.k('switch')}${t.on ? ' is-enabled' : ''}`, attr: { role: 'switch', tabindex: '0', 'aria-checked': String(t.on), 'aria-label': `${c.name}: ${t.on ? 'on' : 'off'}` } });
     const flip = async (e: Event) => { e.stopPropagation(); e.preventDefault(); await t.set(!t.on); this.display(); };
     box.onclick = (e) => void flip(e);
     box.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') void flip(e); };

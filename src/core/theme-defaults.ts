@@ -36,12 +36,12 @@ export function settingsSectionId(css: string): string | null {
 function entries(yaml: string): Map<string, Entry> {
   const out = new Map<string, Entry>();
   const starts: { id: string; at: number }[] = [];
-  for (const m of yaml.matchAll(/^  - id:\s*(\S+)\s*$/gm)) starts.push({ id: m[1], at: m.index });
+  for (const m of yaml.matchAll(/^ {2}- id:\s*(\S+)\s*$/gm)) starts.push({ id: m[1], at: m.index });
   starts.forEach((s, i) => {
     const end = i + 1 < starts.length ? starts[i + 1].at : yaml.length;
     const body = yaml.slice(s.at, end);
-    const type = /^    type:\s*(\S+)/m.exec(body)?.[1] ?? '';
-    const rgbAlt = [...body.matchAll(/^      - id:\s*(\S+)\s*\n\s+format:\s*rgb-values\s*$/gm)].map((m) => m[1]);
+    const type = /^ {4}type:\s*(\S+)/m.exec(body)?.[1] ?? '';
+    const rgbAlt = [...body.matchAll(/^ {6}- id:\s*(\S+)\s*\n\s+format:\s*rgb-values\s*$/gm)].map((m) => m[1]);
     out.set(s.id, { id: s.id, type, rgbAlt, start: s.at, end });
   });
   return out;

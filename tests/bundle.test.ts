@@ -37,7 +37,7 @@ function toolsHarness(files: Record<string, string>, dir = THEME, theme = '') {
     addSettingTab(t: { name?: string }) { calls.push(t.name ? `settings:${t.name}` : 'settings'); }
     registerEditorExtension() { calls.push('editor-extension'); }
   }
-  const obsidian = { Plugin, Component, PluginSettingTab: Base, Setting: Base, Modal: Base, Notice: Base, TextFileView: Base, setIcon() {}, debounce: (f: unknown) => f, editorInfoField: {} };
+  const obsidian = { Plugin, Component, requireApiVersion: () => true, PluginSettingTab: Base, Setting: Base, Modal: Base, Notice: Base, TextFileView: Base, setIcon() {}, debounce: (f: unknown) => f, editorInfoField: {} };
   const mod = { exports: {} as Record<string, unknown> };
   const req = (name: string) => {
     if (name === 'obsidian') return obsidian;

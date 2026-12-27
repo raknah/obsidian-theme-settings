@@ -2,6 +2,8 @@
 
 Gives your [Obsidian](https://obsidian.md) theme a settings page of its own, under its own name: a grid of sections instead of one long list.
 
+![The settings of the theme beside a canvas: the connecting lines thicken as a slider moves, bold words change colour, the title grows, and an arrow brings each back](images/theme.gif)
+
 ![The settings page of the author's theme, Entropic, in light and dark](images/entropic.jpg)
 
 It works with any theme that supports [Style Settings](https://github.com/mgmeyers/obsidian-style-settings). This is [Minimal](https://github.com/kepano/obsidian-minimal), with nothing set up for it:
@@ -66,6 +68,7 @@ A colour without a default shows the colour in use.
 
 ## Related
 
+- [Entropic](https://github.com/raknah/obsidian-entropic): the theme in the first picture.
 - [Canvas Tools](https://github.com/raknah/obsidian-canvas-tools): open portals like links, cards that fit their text, mouse and trackpad scrolling.
 - [Custom SRS](https://github.com/raknah/obsidian-custom-srs): spaced repetition on your canvases.
 
