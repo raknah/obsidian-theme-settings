@@ -1,0 +1,25 @@
+# Runs the checks of Obsidian's community directory on every push, with Obsidian's own action.
+# An error here is one that would take the plugin or theme out of the directory's search after a release.
+# Warnings do not fail it. @v1 follows Obsidian's changes to the rules on purpose.
+name: Directory check
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: obsidianmd/obsidian-workflows@v1
+        with:
+          scanner-lint: true
+          strict: true
