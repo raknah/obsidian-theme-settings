@@ -18,7 +18,7 @@ function toolsHarness(files: Record<string, string>, dir = THEME, theme = '') {
   class Component {
     onload() {} onunload() {}
     load() { this.onload(); } unload() { this.onunload(); }
-    register() {} registerEvent() {} registerDomEvent() {} registerInterval() {}
+    register() {} registerEvent() {} registerObsidianProtocolHandler() {} registerDomEvent() {} registerInterval() {}
     addChild<T extends Component>(c: T): T { calls.push(`child:${c.constructor.name}`); c.load(); return c; }
     removeChild<T extends Component>(c: T): T { calls.push(`unchild:${c.constructor.name}`); c.unload(); return c; }
   }
@@ -29,7 +29,7 @@ function toolsHarness(files: Record<string, string>, dir = THEME, theme = '') {
   };
   class Plugin extends Component {
     manifest = { id: 'some-id', name: 'Some name' };
-    app = { vault: { configDir: '.obsidian', adapter, getConfig: () => theme }, workspace: { onLayoutReady: () => calls.push('onLayoutReady'), getLeavesOfType: () => [], on: () => ({}) } };
+    app = { loadLocalStorage: () => null, saveLocalStorage() {}, metadataCache: {}, fileManager: {}, vault: { configDir: '.obsidian', adapter, getConfig: () => theme, on: () => ({}) }, workspace: { onLayoutReady: () => calls.push('onLayoutReady'), getLeavesOfType: () => [], on: () => ({}) } };
     async loadData() { return null; }
     async saveData(d: unknown) { saved = d; calls.push('saveData'); }
     addCommand(c: { id: string }) { calls.push(`command:${c.id}`); }
@@ -37,7 +37,7 @@ function toolsHarness(files: Record<string, string>, dir = THEME, theme = '') {
     addSettingTab(t: { name?: string }) { calls.push(t.name ? `settings:${t.name}` : 'settings'); }
     registerEditorExtension() { calls.push('editor-extension'); }
   }
-  const obsidian = { Plugin, Component, requireApiVersion: () => true, PluginSettingTab: Base, Setting: Base, Modal: Base, Notice: Base, TextFileView: Base, setIcon() {}, debounce: (f: unknown) => f, editorInfoField: {} };
+  const obsidian = { Platform: {}, Plugin, Component, requireApiVersion: () => true, PluginSettingTab: Base, Setting: Base, Modal: Base, Notice: Base, TextFileView: Base, setIcon() {}, debounce: (f: unknown) => f, editorInfoField: {} };
   const mod = { exports: {} as Record<string, unknown> };
   const req = (name: string) => {
     if (name === 'obsidian') return obsidian;

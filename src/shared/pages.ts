@@ -14,6 +14,10 @@ export interface Card {
   /** Colours shown on the card. */
   swatches?: () => string[];
   draw: (el: HTMLElement) => void;
+  /** The heading it stands under in the grid; cards of one group follow each other. */
+  group?: string;
+  /** Take this section's options back to the defaults. */
+  reset?: () => Promise<void>;
 }
 
 export abstract class PagedTab extends PluginSettingTab {
@@ -69,12 +73,24 @@ export abstract class PagedTab extends PluginSettingTab {
     const body = el.createDiv({ cls: this.k('body') });
     if (card.toggle && !card.toggle.on) body.createDiv({ cls: this.k('note'), text: 'This tool is off. Turn it on to change its options.' });
     else card.draw(body);
+    const { reset } = card;
+    if (!reset || (card.toggle && !card.toggle.on)) return;
+    const b = el.createEl('button', { cls: this.k('reset') });
+    setIcon(b.createSpan(), 'rotate-ccw');
+    b.createSpan({ text: 'Back to the defaults' });
+    b.onclick = async () => { await reset(); this.display(); };
   }
 
   private drawGrid(el: HTMLElement, cards: Card[]): void {
     this.front(el);
-    const grid = el.createDiv({ cls: this.k('grid') });
+    let grid: HTMLElement | null = null, group: string | undefined;
     for (const c of cards) {
+      if (!grid || c.group !== group) {
+        group = c.group;
+        // Not an <h3>: Obsidian's directory takes no heading made by hand in a settings tab.
+        if (group) el.createDiv({ cls: this.k('group'), text: group, attr: { role: 'heading', 'aria-level': '3' } });
+        grid = el.createDiv({ cls: this.k('grid') });
+      }
       const box = grid.createDiv({ cls: `${this.k('card')}${c.toggle && !c.toggle.on ? ' is-off' : ''}` });
       const top = box.createDiv({ cls: this.k('card-top') });
       setIcon(top.createSpan({ cls: this.k('card-icon') }), c.icon);

@@ -118,7 +118,7 @@ export function bakeDefaults(css: string, overrides: Record<string, unknown>): B
       return { range: d[0].range };
     };
     const main = problem(id);
-    if (!main.range) { skipped.push({ key, reason: main.reason! }); continue; }
+    if (!main.range) { skipped.push({ key, reason: main.reason }); continue; }
     const alts = entry.rgbAlt.map(problem);
     const badAlt = alts.find((a) => !a.range);
     if (badAlt) { skipped.push({ key, reason: `its rgb twin: ${badAlt.reason}` }); continue; }

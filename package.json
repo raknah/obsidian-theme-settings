@@ -1,6 +1,6 @@
 {
   "name": "obsidian-theme-settings",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "private": true,
   "description": "Gives the active theme a settings page of its own, under its own name. Works with any theme that supports Style Settings.",
   "license": "MIT",

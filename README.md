@@ -34,6 +34,7 @@ Open *Settings* and look for your theme's name under *Community plugins*. If you
 - **Each card says what you have changed** in it, and shows its main colours.
 - **A change shows at once.**
 - **The arrow** beside a changed setting brings back the original.
+- **On a phone**, with the theme Entropic, notes open with their properties folded to one line. *Properties open on a phone* turns that off.
 
 ![One section, Colour: light and dark side by side](images/colour.jpg)
 
@@ -62,14 +63,14 @@ A colour without a default shows the colour in use.
 ## Limits
 
 - Tested with two themes, Entropic and Minimal. If yours looks wrong, please [open an issue](../../issues) and name it.
-- Not tested on phones or tablets.
+- On a phone it has been tried on an iPhone simulator only.
 - A kind of setting it does not know gets a button that opens Style Settings.
 - Nothing goes online.
 
 ## Related
 
 - [Entropic](https://github.com/raknah/obsidian-entropic): the theme in the first picture.
-- [Canvas Tools](https://github.com/raknah/obsidian-canvas-tools): open portals like links, cards that fit their text, mouse and trackpad scrolling.
+- [Canvas Tools](https://github.com/raknah/obsidian-canvas-tools): styles, portals, find, cards that fit their text and more for the canvas.
 - [Custom SRS](https://github.com/raknah/obsidian-custom-srs): spaced repetition on your canvases.
 
 ## Development
