@@ -2,6 +2,8 @@
 
 Gives your [Obsidian](https://obsidian.md) theme a settings page of its own, under its own name: a grid of sections instead of one long list.
 
+**[See it in use](https://raknah.github.io/entropic/theme.html#settings)**: a short film, and the theme it was made for on five real notes.
+
 ![The settings of the theme beside a canvas: the connecting lines thicken as a slider moves, bold words change colour, the title grows, and an arrow brings each back](images/theme.gif)
 
 ![The settings page of the author's theme, Entropic, in light and dark](images/entropic.jpg)
